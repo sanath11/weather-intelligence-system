@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather Intelligence Dashboard</title>
+  <style>
+    :root {
+      --db-blue: #0071BC;
+      --db-blue-dark: #005A94;
+      --db-green: #2E7D32;
+      --db-orange: #F57C00;
+      --db-red: #C62828;
+      --db-gray-50: #FAFAFA;
+      --db-gray-100: #F5F5F5;
+      --db-gray-200: #EEEEEE;
+      --db-gray-300: #E0E0E0;
+      --db-gray-600: #757575;
+      --db-gray-800: #424242;
+      --db-gray-900: #212121;
+      --spacing-xs: 4px;
+      --spacing-sm: 8px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--spacing-lg);
+      background: var(--db-gray-50);
+      color: var(--db-gray-900);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    .header {
+      background: white;
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--spacing-lg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: var(--spacing-md);
+    }
+    
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--db-gray-900);
+      margin: 0;
+    }
+    
+    .header-subtitle {
+      font-size: 0.875rem;
+      color: var(--db-gray-600);
+      margin-top: var(--spacing-xs);
+    }
+    
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+      padding: var(--spacing-xs) var(--spacing-sm);
+      background: var(--db-green);
+      color: white;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: white;
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .refresh-btn {
+      padding: var(--spacing-sm) var(--spacing-md);
+      background: white;
+      border: 1px solid var(--db-gray-300);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--db-gray-800);
+      transition: all 0.2s;
+    }
+    
+    .refresh-btn:hover {
+      background: var(--db-gray-50);
+      border-color: var(--db-gray-600);
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: var(--spacing-md);
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .kpi-card {
+      background: white;
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      border-left: 3px solid var(--border-color, var(--db-gray-300));
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    
+    .kpi-card.total { --border-color: var(--db-blue); }
+    .kpi-card.current { --border-color: var(--db-blue); }
+    .kpi-card.forecast { --border-color: var(--db-green); }
+    .kpi-card.umbrella { --border-color: var(--db-orange); }
+    
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--db-gray-600);
+      font-weight: 600;
+      margin-bottom: var(--spacing-xs);
+    }
+    
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--db-gray-900);
+      line-height: 1.2;
+    }
+    
+    .kpi-meta {
+      font-size: 0.75rem;
+      color: var(--db-gray-600);
+      margin-top: var(--spacing-xs);
+    }
+
+    /* Section */
+    .section {
+      background: white;
+      padding: var(--spacing-lg);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--spacing-md);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 1px solid var(--db-gray-200);
+    }
+    
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--db-gray-900);
+    }
+
+    /* Demo Controls */
+    .demo-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-sm);
+      align-items: center;
+    }
+    
+    .demo-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px var(--spacing-md);
+      border: 1px solid var(--db-gray-300);
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      transition: border-color 0.2s;
+    }
+    
+    .demo-input:focus {
+      outline: none;
+      border-color: var(--db-blue);
+    }
+    
+    .demo-btn {
+      padding: 10px var(--spacing-md);
+      background: var(--db-blue);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    
+    .demo-btn:hover {
+      background: var(--db-blue-dark);
+    }
+    
+    .demo-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Table */
+    .table-container {
+      overflow-x: auto;
+      margin-top: var(--spacing-md);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    
+    thead {
+      background: var(--db-gray-50);
+      border-bottom: 2px solid var(--db-gray-300);
+    }
+    
+    th {
+      text-align: left;
+      padding: var(--spacing-sm) var(--spacing-md);
+      font-weight: 600;
+      color: var(--db-gray-800);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    td {
+      padding: var(--spacing-md);
+      border-bottom: 1px solid var(--db-gray-200);
+      color: var(--db-gray-800);
+    }
+    
+    tbody tr:hover {
+      background: var(--db-gray-50);
+    }
+    
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .tool-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    
+    .tool-current {
+      background: rgba(0, 113, 188, 0.1);
+      color: var(--db-blue-dark);
+    }
+    
+    .tool-forecast {
+      background: rgba(46, 125, 50, 0.1);
+      color: var(--db-green);
+    }
+    
+    .tool-umbrella {
+      background: rgba(245, 124, 0, 0.1);
+      color: var(--db-orange);
+    }
+    
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-xs);
+      font-weight: 500;
+    }
+    
+    .umbrella-yes {
+      color: var(--db-red);
+    }
+    
+    .umbrella-no {
+      color: var(--db-green);
+    }
+    
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--spacing-xl);
+      color: var(--db-gray-600);
+    }
+    
+    .empty-state-icon {
+      font-size: 3rem;
+      margin-bottom: var(--spacing-md);
+      opacity: 0.3;
+    }
+    
+    .empty-state-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: var(--spacing-xs);
+    }
+    
+    .empty-state-text {
+      font-size: 0.875rem;
+    }
+    
+    /* Loading State */
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-lg);
+      color: var(--db-gray-600);
+    }
+    
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--db-gray-300);
+      border-top-color: var(--db-blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body { padding: var(--spacing-md); }
+      .header { flex-direction: column; align-items: flex-start; gap: var(--spacing-md); }
+      .demo-controls { flex-direction: column; align-items: stretch; }
+      .demo-input, .demo-btn { width: 100%; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-title">
+      <div>
+        <h1>🌤️ Weather Intelligence Dashboard</h1>
+        <div class="header-subtitle">Live monitoring of weather MCP server tools • Open-Meteo API</div>
+      </div>
+    </div>
+    <div>
+      <span class="status-badge">
+        <span class="status-dot"></span>
+        LIVE
+      </span>
+      <button class="refresh-btn" id="refresh">↻ Refresh</button>
+    </div>
+  </header>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card total">
+      <div class="kpi-label">Total Queries</div>
+      <div class="kpi-value" id="total-queries">0</div>
+      <div class="kpi-meta">All tool invocations</div>
+    </div>
+    <div class="kpi-card current">
+      <div class="kpi-label">Current Weather</div>
+      <div class="kpi-value" id="current-count">0</div>
+      <div class="kpi-meta">get_current_weather calls</div>
+    </div>
+    <div class="kpi-card forecast">
+      <div class="kpi-label">Forecasts</div>
+      <div class="kpi-value" id="forecast-count">0</div>
+      <div class="kpi-meta">get_forecast calls</div>
+    </div>
+    <div class="kpi-card umbrella">
+      <div class="kpi-label">Umbrella Checks</div>
+      <div class="kpi-value" id="umbrella-count">0</div>
+      <div class="kpi-meta">predict_umbrella_needed calls</div>
+    </div>
+  </div>
+
+  <!-- Demo Section -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Test Weather Tools</h2>
+    </div>
+    <div class="demo-controls">
+      <input 
+        type="text" 
+        id="demo-location" 
+        class="demo-input" 
+        placeholder="Location (e.g., Chicago, IL)" 
+        value="Chicago, IL"
+      >
+      <button class="demo-btn" onclick="demoCall('current')">☀️ Get Current Weather</button>
+      <button class="demo-btn" onclick="demoCall('forecast')">📅 Get 3-Day Forecast</button>
+      <button class="demo-btn" onclick="demoCall('umbrella')">☂️ Check Umbrella (Tomorrow)</button>
+    </div>
+  </section>
+
+  <!-- Query History -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">Recent Query History</h2>
+      <div class="kpi-meta" id="last-updated">Updated just now</div>
+    </div>
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Tool</th>
+            <th>Location</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody id="queries-body">
+          <!-- Loading state -->
+          <tr>
+            <td colspan="4">
+              <div class="loading">
+                <div class="spinner"></div>
+                <span>Loading query history...</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script>
+    let lastRefreshTime = Date.now();
+
+    async function demoCall(tool) {
+      const location = document.getElementById('demo-location').value;
+      if (!location.trim()) {
+        alert('Please enter a location');
+        return;
+      }
+      
+      try {
+        await fetch(`/api/demo/${tool}?location=${encodeURIComponent(location)}`);
+        setTimeout(refresh, 500);
+      } catch (error) {
+        console.error('Demo call failed:', error);
+        alert('Failed to call weather tool. Please check the server.');
+      }
+    }
+
+    function formatRelativeTime(timestamp) {
+      const seconds = Math.floor((Date.now() - timestamp) / 1000);
+      if (seconds < 10) return 'just now';
+      if (seconds < 60) return `${seconds}s ago`;
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      return `${Math.floor(hours / 24)}d ago`;
+    }
+
+    function getToolBadgeClass(tool) {
+      if (tool === 'get_current_weather') return 'tool-current';
+      if (tool === 'get_forecast') return 'tool-forecast';
+      if (tool === 'predict_umbrella_needed') return 'tool-umbrella';
+      return 'tool-current';
+    }
+
+    function getToolDisplayName(tool) {
+      if (tool === 'get_current_weather') return 'Current Weather';
+      if (tool === 'get_forecast') return 'Forecast';
+      if (tool === 'predict_umbrella_needed') return 'Umbrella Check';
+      return tool;
+    }
+
+    async function refresh() {
+      try {
+        const queries = await fetch('/api/queries?limit=50').then(r => r.json());
+
+        // Update KPIs
+        document.getElementById('total-queries').textContent = queries.length;
+        document.getElementById('current-count').textContent = 
+          queries.filter(q => q.tool === 'get_current_weather').length;
+        document.getElementById('forecast-count').textContent = 
+          queries.filter(q => q.tool === 'get_forecast').length;
+        document.getElementById('umbrella-count').textContent = 
+          queries.filter(q => q.tool === 'predict_umbrella_needed').length;
+
+        // Update last refresh time
+        lastRefreshTime = Date.now();
+        document.getElementById('last-updated').textContent = 
+          `Updated ${formatRelativeTime(lastRefreshTime)}`;
+
+        // Populate table
+        const tbody = document.getElementById('queries-body');
+        
+        if (queries.length === 0) {
+          // Empty state
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="4">
+                <div class="empty-state">
+                  <div class="empty-state-icon">🌤️</div>
+                  <div class="empty-state-title">No queries yet</div>
+                  <div class="empty-state-text">Test the weather tools above to see query history</div>
+                </div>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = '';
+        for (const q of queries) {
+          const time = new Date(q.timestamp).toLocaleString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+          
+          const toolClass = getToolBadgeClass(q.tool);
+          const toolName = getToolDisplayName(q.tool);
+          
+          let result = '';
+          if (q.tool === 'get_current_weather') {
+            result = `<span class="result-badge">${q.summary.temp_c}°C, ${q.summary.conditions}</span>`;
+          } else if (q.tool === 'get_forecast') {
+            result = `<span class="result-badge">${q.summary.days} days forecast</span>`;
+          } else if (q.tool === 'predict_umbrella_needed') {
+            const umbClass = q.summary.umbrella_needed ? 'umbrella-yes' : 'umbrella-no';
+            const icon = q.summary.umbrella_needed ? '☂️' : '☀️';
+            const text = q.summary.umbrella_needed ? 'YES' : 'NO';
+            result = `<span class="result-badge ${umbClass}">${icon} ${text}</span> <span style="color: var(--db-gray-600);">(${q.summary.precip_prob}% precip)</span>`;
+          }
+
+          tbody.innerHTML += `<tr>
+            <td style="white-space: nowrap;">${time}</td>
+            <td><span class="tool-badge ${toolClass}">${toolName}</span></td>
+            <td>${q.location}</td>
+            <td>${result}</td>
+          </tr>`;
+        }
+      } catch (error) {
+        console.error('Refresh failed:', error);
+        const tbody = document.getElementById('queries-body');
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4" style="color: var(--db-red); text-align: center; padding: var(--spacing-lg);">
+              ⚠️ Failed to load query history. Please check the server connection.
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Initialize
+    document.getElementById('refresh').addEventListener('click', refresh);
+    refresh();
+    
+    // Auto-refresh every 10 seconds
+    setInterval(refresh, 10000);
+    
+    // Update relative times every second
+    setInterval(() => {
+      document.getElementById('last-updated').textContent = 
+        `Updated ${formatRelativeTime(lastRefreshTime)}`;
+    }, 1000);
+  </script>
+</body>
+</html>

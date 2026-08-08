@@ -1,0 +1,7 @@
+# Weather Intelligence MCP Server Dependencies
+
+# FastMCP - MCP server framework
+fastmcp>=3.2.0
+
+# HTTP client for Open-Meteo API calls
+requests>=2.31.0

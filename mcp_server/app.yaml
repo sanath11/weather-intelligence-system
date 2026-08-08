@@ -1,0 +1,27 @@
+# Databricks App configuration for Weather Intelligence MCP Server
+#
+# This deploys the weather MCP server as a Databricks App, exposing it via
+# streamable HTTP so Agent Bricks agents (or any MCP client) can register it
+# as an external MCP server.
+#
+# Deploy from Databricks UI:
+# Compute > Apps > Create App > Custom
+# - Point source at the Git folder's weather-prediction-mcp-server-agent/mcp_server/ subfolder
+# - The app will install dependencies from requirements.txt and run weather_mcp_server.py
+
+command:
+  - "python"
+  - "weather_mcp_server.py"
+
+resources:
+  - name: requirements
+    source:
+      path: ./requirements.txt
+
+# No environment variables needed for Open-Meteo (no API key required)
+# If you add other APIs that require authentication in the future, add them here:
+# env:
+#   - name: EXAMPLE_API_KEY_SECRET_SCOPE
+#     value: "your-secret-scope"
+#   - name: EXAMPLE_API_KEY_SECRET_KEY
+#     value: "your-secret-key"
